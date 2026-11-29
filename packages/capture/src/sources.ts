@@ -158,6 +158,19 @@ export function avfoundationScreens(devices: AvfoundationDevices): { index: numb
     .sort((a, b) => a.screen - b.screen);
 }
 
+/** Finds the wanted macOS microphone: whole name, then index, then part of a name. */
+export function matchAvfoundationAudio(
+  audio: AvfoundationDevices["audio"],
+  wanted: string,
+): AvfoundationDevices["audio"][number] | undefined {
+  const want = wanted.toLowerCase();
+  return (
+    audio.find((d) => d.name.toLowerCase() === want) ??
+    (/^\d+$/.test(want) ? audio.find((d) => d.index === Number(want)) : undefined) ??
+    audio.find((d) => d.name.toLowerCase().includes(want))
+  );
+}
+
 export async function listAvfoundation(run: Runner = realRunner, env: NodeJS.ProcessEnv = process.env): Promise<AvfoundationDevices | null> {
   const ffmpeg = ffmpegPath("darwin", env);
   if (!ffmpeg) return null;

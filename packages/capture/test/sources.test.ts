@@ -20,6 +20,7 @@ import {
   parseXdpyinfoSize,
   parseXrandrMonitors,
   primaryFirst,
+  matchAvfoundationAudio,
 } from "../src/sources.js";
 
 const XRANDR = `Monitors: 2
@@ -310,5 +311,29 @@ describe("listMicrophones", () => {
     const noFfmpeg = { PATH: "" };
     expect(await listMicrophones("darwin", { env: noFfmpeg, run: fakeRunner({}) })).toEqual([]);
     expect(await listMicrophones("win32", { env: noFfmpeg, run: fakeRunner({}) })).toEqual([]);
+  });
+});
+
+describe("matchAvfoundationAudio", () => {
+  const audio = [
+    { index: 0, name: "iPhone 15 Microphone" },
+    { index: 1, name: "MacBook Pro Microphone" },
+  ];
+
+  it("reads a number as a device index before matching part of a name", () => {
+    expect(matchAvfoundationAudio(audio, "1")?.index).toBe(1);
+  });
+
+  it("matches a whole name before an index", () => {
+    expect(matchAvfoundationAudio([...audio, { index: 2, name: "1" }], "1")?.index).toBe(2);
+  });
+
+  it("matches part of a name in any case", () => {
+    expect(matchAvfoundationAudio(audio, "macbook")?.index).toBe(1);
+    expect(matchAvfoundationAudio(audio, "15")?.index).toBe(0);
+  });
+
+  it("returns nothing when no device fits", () => {
+    expect(matchAvfoundationAudio(audio, "usb")).toBeUndefined();
   });
 });

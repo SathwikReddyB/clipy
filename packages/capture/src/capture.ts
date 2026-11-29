@@ -25,6 +25,7 @@ import {
   parseWindowGeometry,
   primaryFirst,
   windowsScreens,
+  matchAvfoundationAudio,
   type ScreenInfo,
 } from "./sources.js";
 import type { CaptureGeometry, CaptureOptions, CaptureResult, CaptureSession, Platform } from "./types.js";
@@ -242,8 +243,7 @@ async function resolveMac(options: CaptureOptions, base: Omit<CapturePlan, "vide
   let audio: AudioInput | undefined;
   if (options.microphone) {
     if (typeof options.microphone === "string") {
-      const want = options.microphone.toLowerCase();
-      const match = devices?.audio.find((d) => d.name.toLowerCase() === want) ?? devices?.audio.find((d) => d.name.toLowerCase().includes(want));
+      const match = matchAvfoundationAudio(devices?.audio ?? [], options.microphone);
       if (match) audio = { backend: "avfoundation", device: String(match.index) };
       else if (/^\d+$/.test(options.microphone)) audio = { backend: "avfoundation", device: options.microphone };
       else {
